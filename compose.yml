@@ -1,0 +1,22 @@
+services:
+
+  api:
+    build: .
+    restart: unless-stopped
+    volumes:
+      - .:/app
+      - ./data/documents:/documents
+      - ./data/index:/index
+    ports:
+      - 8000:8000
+    environment:
+      - LOG_LEVEL=INFO
+      - LLM_SERVER=http://host.docker.internal:11434/v1
+      - LLM_API_KEY=minirag
+      - LLM_EMBEDDING_MODEL=qwen3-embedding:0.6b
+      - LLM_GENERATIVE_MODEL=qwen3:1.7b
+      - CHUNK_SIZE=512
+      - CHUNK_OVERLAP=128
+      - ALLOWED_ORIGINS=*
+      - PROMPT="Utilizando solo la información que aparece el texto anterior, responde a la siguiente pregunta del usuario"
+      - TEMPERATURE=0.5
