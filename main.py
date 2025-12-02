@@ -5,10 +5,17 @@ import asyncio
 from common import initialize_llm_client, initialize_index_client
 
 from pydantic_settings import BaseSettings
-from pydantic import HttpUrl
+from pydantic import HttpUrl, BaseModel, Field
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
+
+class ConfigModel(BaseModel):
+    language: str = Field(..., description="Código de idioma soportado")
+    domain: str = Field(..., description="Dominio soportado")
+
+class ConfigResponse(BaseModel):
+    modes: list[ConfigModel]
 
 class Settings(BaseSettings) :
     log_level: str = 'INFO'
@@ -61,7 +68,15 @@ cancel_flags = {}
 def root():
     return 'API is running'
 
-
+@app.get("/get_config", response_model=ConfigResponse)
+def get_config():
+    return {
+        "modes" : [
+            {"language": "va", "domain": "news"},        #DOGV
+            {"language": "va", "domain": "bulletins"},   # BOUA
+            {"language": "va", "domain": "parliament"}   # Les corts
+        ]
+    }
 @app.get("/predict")
 def predict(query: str = '', uuid: str = ''):
     response = llm_client.embeddings.create(
